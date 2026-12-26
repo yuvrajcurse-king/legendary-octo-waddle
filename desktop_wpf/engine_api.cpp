@@ -1,7 +1,13 @@
 // C ABI over the existing engine, for the WPF app (P/Invoke).
 #include <windows.h>
+#include <algorithm>
+#include <atomic>
 #include <cstdio>
+#include <filesystem>
+#include <mutex>
+#include <set>
 #include <string>
+#include <vector>
 #include "platform/os_info.h"
 #include "telemetry/monitor.h"
 

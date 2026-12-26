@@ -1,0 +1,65 @@
+name: wpf-build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-wpf:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build native engine DLL (QuadrestEngine.dll)
+        shell: pwsh
+        run: |
+          cmake -S . -B build/wpf -G "Visual Studio 17 2022" -A x64
+          cmake --build build/wpf --config Release --target QuadrestEngine
+          $dll = Get-ChildItem -Recurse build/wpf -Filter QuadrestEngine.dll | Select-Object -First 1
+          if (-not $dll) { throw "QuadrestEngine.dll not found after build" }
+          Copy-Item $dll.FullName desktop_wpf/QuadrestEngine.dll -Force
+          Write-Host "Built $($dll.FullName)"
+
+      - name: Build C# WPF app
+        shell: pwsh
+        run: |
+          dotnet build desktop_wpf/Quadrest.csproj -c Release -o dist/wpf
+          if ($LASTEXITCODE) { throw "dotnet build failed" }
+
+      - name: Package MSIX (test/sideload identity)
+        shell: pwsh
+        run: |
+          $mk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          if (-not $mk) { throw "makeappx.exe not found" }
+          $stage = "dist/msix-stage"
+          New-Item -ItemType Directory -Force $stage, dist | Out-Null
+          Copy-Item dist/wpf/* $stage -Recurse -Force
+          # makeappx expects the manifest-named exe; WPF outputs QuadrestWpf.exe but manifest points to QUADREST.exe.
+          # Package the WPF exe as QUADREST.exe for the manifest entry.
+          if (Test-Path "$stage/QuadrestWpf.exe") { Copy-Item "$stage/QuadrestWpf.exe" "$stage/QUADREST.exe" -Force }
+          Copy-Item store/Assets $stage/Assets -Recurse -Force
+          $x = Get-Content store/Package.appxmanifest -Raw
+          $x = $x.Replace('__IDENTITY_NAME__', 'Quadrest.App')
+          $x = $x.Replace('__PUBLISHER__', 'CN=Quadrest')
+          $x = $x.Replace('__PUBLISHER_DISPLAY__', 'Quadrest')
+          $x = $x.Replace('__VERSION__', '0.8.0.0')
+          Set-Content "$stage/AppxManifest.xml" $x -Encoding UTF8
+          & $mk.FullName pack /o /d $stage /p dist/QUADREST-WPF_0.8.0.0_x64.msix
+          if ($LASTEXITCODE) { throw "makeappx failed" }
+
+      - name: Upload WPF build
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUADREST-WPF-windows
+          path: |
+            dist/wpf/
+            dist/*.msix
