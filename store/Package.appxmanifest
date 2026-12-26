@@ -54,13 +54,6 @@
     </Application>
   </Applications>
 
-  <Extensions>
-    <desktop2:Extension Category="windows.firewallRules">
-      <desktop2:FirewallRules Executable="QUADREST.exe">
-        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="private" />
-      </desktop2:FirewallRules>
-    </desktop2:Extension>
-  </Extensions>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
