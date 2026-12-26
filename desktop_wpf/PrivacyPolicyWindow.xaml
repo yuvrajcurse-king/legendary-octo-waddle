@@ -1,0 +1,32 @@
+<Window x:Class="Quadrest.PrivacyPolicyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QUADREST Privacy Policy" Width="700" Height="580"
+        MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner" Background="#0F1320" Foreground="White"
+        FontFamily="Segoe UI">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <TextBlock Text="Privacy Policy" FontSize="22" FontWeight="Bold"/>
+      <TextBlock Text="QUADREST — last updated: 2026-12-26" Opacity="0.75" Margin="0,4,0,12"/>
+    </StackPanel>
+
+    <Border Grid.Row="1" Background="#171C2E" CornerRadius="6" Padding="2">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+        <TextBox x:Name="PolicyText" IsReadOnly="True" TextWrapping="Wrap"
+                 Background="Transparent" Foreground="White" BorderThickness="0"
+                 FontSize="13" IsReadOnlyCaretVisible="False"
+                 VerticalScrollBarVisibility="Disabled" AcceptsReturn="True"/>
+      </ScrollViewer>
+    </Border>
+
+    <Button Grid.Row="2" Content="Close" Width="90" Margin="0,12,0,0"
+            HorizontalAlignment="Right" Padding="10,6" Click="Close_Click"/>
+  </Grid>
+</Window>

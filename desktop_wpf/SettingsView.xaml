@@ -1,10 +1,18 @@
 <UserControl x:Class="Quadrest.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <StackPanel Margin="24" HorizontalAlignment="Left">
+  <StackPanel Margin="24" HorizontalAlignment="Left" MaxWidth="620">
     <TextBlock Text="Task mode (used by the Optimizer)" Margin="0,0,0,6"/>
     <ComboBox x:Name="Mode" Width="220" HorizontalAlignment="Left" SelectionChanged="Mode_Changed"/>
-    <Button Content="Open data folder" Padding="14,6" Margin="0,18" HorizontalAlignment="Left" Click="Folder_Click"/>
-    <TextBlock x:Name="Status" TextWrapping="Wrap"/>
-    <Button Content="Ad choices" Padding="14,6" Margin="0,24,0,0" HorizontalAlignment="Left" Click="AdChoices_Click"/>
-    <TextBlock Margin="0,8,0,0" MaxWidth="560" TextWrapping="Wrap" Text="Advertising: this app is free and shows banner ads from AdsJumbo. When an ad loads, your PC connects to AdsJumbo, which may receive data such as your IP address and device information. See adsjumbo.com/privacypolicy. Offline, no ad is requested."/>
+    <Button Content="Open data folder" Padding="14,6" Margin="0,18,0,0" HorizontalAlignment="Left" Click="Folder_Click"/>
+    <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+    <TextBlock Text="Privacy &amp; ads" FontSize="16" FontWeight="SemiBold" Margin="0,28,0,6"/>
+    <TextBlock TextWrapping="Wrap" Opacity="0.9"
+               Text="Your monitoring data, settings, logs and reports stay on your PC. Phone Remote shares data on your local network only when you turn it on. This free WPF edition may show AdsJumbo banner ads after you agree; when an ad loads, AdsJumbo may receive your IP address and device information. QUADREST does not send AdsJumbo your files, process list, or reports."/>
+    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+      <Button Content="Privacy Policy" Padding="14,6" HorizontalAlignment="Left" Click="Privacy_Click"/>
+      <Button Content="Ad choices" Padding="14,6" Margin="10,0,0,0" HorizontalAlignment="Left" Click="AdChoices_Click"/>
+    </StackPanel>
+    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.75"
+               Text="Ad choices lets you change your consent. After withdrawing, restart the app to unload the ad. Offline, no ad is requested."/>
   </StackPanel>
 </UserControl>

@@ -29,6 +29,12 @@ public SettingsView()
 
         void AdChoices_Click(object sender, System.Windows.RoutedEventArgs e) => (System.Windows.Window.GetWindow(this) as MainWindow)?.AskAdConsent();
 
+        void Privacy_Click(object sender, RoutedEventArgs e)
+        {
+            var win = new PrivacyPolicyWindow { Owner = Window.GetWindow(this) };
+            win.ShowDialog();
+        }
+
         void Mode_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (loading || Mode.SelectedIndex < 0) return;
