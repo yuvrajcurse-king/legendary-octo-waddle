@@ -31,7 +31,7 @@ UNINSTALL / REMOVAL
 - Uninstalling removes the app. Some local data files (settings/logs/reports) may remain in the local data folder; you can delete that folder manually.
 
 CONTACT
-- Support/contact: (add your support email/URL here before publishing).";
+- Support/contact: yuvraj.curse@gmail.com/ +91 7033809508.";
 
         public PrivacyPolicyWindow()
         {
