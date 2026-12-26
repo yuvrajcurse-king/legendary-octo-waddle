@@ -22,6 +22,8 @@ New-Item -ItemType Directory -Force $stage, $out | Out-Null
 Copy-Item (Join-Path $WpfDir "*") $stage -Recurse -Force
 if (-not (Test-Path "$stage\QuadrestWpf.exe")) { throw "QuadrestWpf.exe not found in $WpfDir" }
 Copy-Item "$stage\QuadrestWpf.exe" "$stage\QUADREST.exe" -Force
+if (Test-Path "$stage\QuadrestWpf.exe.config") { Copy-Item "$stage\QuadrestWpf.exe.config" "$stage\QUADREST.exe.config" -Force }
+Remove-Item "$stage\QuadrestWpf.exe","$stage\QuadrestWpf.pdb" -Force -ErrorAction SilentlyContinue
 Copy-Item "$PSScriptRoot\Assets" $stage -Recurse -Force
 
 $x = Get-Content "$PSScriptRoot\Package.appxmanifest" -Raw

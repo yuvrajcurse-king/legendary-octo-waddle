@@ -19,7 +19,7 @@ on:
       version:
         description: "Package version (x.x.x.0)"
         required: false
-        default: "0.8.0.0"
+        default: "1.0.0.0"
 
 jobs:
   build-wpf-msix:
@@ -51,7 +51,7 @@ jobs:
           if (-not $identity) { $identity = "Quadrest.App" }
           if (-not $publisher) { $publisher = "CN=Quadrest" }
           if (-not $display) { $display = "Quadrest" }
-          if (-not $version) { $version = "0.8.0.0" }
+          if (-not $version) { $version = "1.0.0.0" }
           "identity=$identity" >> $env:GITHUB_OUTPUT
           "publisher=$publisher" >> $env:GITHUB_OUTPUT
           "display=$display" >> $env:GITHUB_OUTPUT
@@ -91,6 +91,8 @@ jobs:
           Copy-Item dist/wpf/* $stage -Recurse -Force
           # Manifest declares Executable=QUADREST.exe
           Copy-Item "$stage/QuadrestWpf.exe" "$stage/QUADREST.exe" -Force
+          if (Test-Path "$stage/QuadrestWpf.exe.config") { Copy-Item "$stage/QuadrestWpf.exe.config" "$stage/QUADREST.exe.config" -Force }
+          Remove-Item "$stage/QuadrestWpf.exe","$stage/QuadrestWpf.pdb" -Force -ErrorAction SilentlyContinue
           Copy-Item store/Assets $stage/Assets -Recurse -Force
           $x = Get-Content store/Package.appxmanifest -Raw
           $x = $x.Replace('__IDENTITY_NAME__', '${{ steps.id.outputs.identity }}')

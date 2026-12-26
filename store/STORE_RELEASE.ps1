@@ -6,7 +6,7 @@ param(
   $IdentityName = "Quadrest.App",
   $Publisher = "CN=Quadrest",
   $PublisherDisplay = "Quadrest",
-  $Version = "0.8.0.0"
+  $Version = "1.0.0.0"
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")

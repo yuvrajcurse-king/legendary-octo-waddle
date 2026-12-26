@@ -91,14 +91,29 @@ namespace Quadrest
             if (yes && ReadConsent() == "yes") { adTimer.Start(); if (adRequested) AdPanel.Visibility = Visibility.Visible; TryShowAd(); }
             else AdPanel.Visibility = Visibility.Collapsed;
         }
+        static string ReadAdId()
+        {
+            try
+            {
+                var file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "adsid.txt");
+                if (File.Exists(file))
+                {
+                    var id = File.ReadAllText(file).Trim();
+                    if (id.Length > 0) return id;
+                }
+            }
+            catch (Exception) { }
+            // Fallback keeps ads functional when adsid.txt is not packaged.
+            return "3dopzobf44eq"; // built-in fallback; same as Win32 ads_id.h
+        }
+
         void TryShowAd()
         {
             if (adRequested || ReadConsent() != "yes") { adTimer.Stop(); return; }
             try
             {
-                var file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "adsid.txt");
-                if (!File.Exists(file) || !NetworkInterface.GetIsNetworkAvailable()) return;
-                var id = File.ReadAllText(file).Trim();
+                if (!NetworkInterface.GetIsNetworkAvailable()) return;
+                var id = ReadAdId();
                 if (id.Length > 0) ShowBanner(id);
             }
             catch (Exception) { AdPanel.Visibility = Visibility.Collapsed; }
