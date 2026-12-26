@@ -1,10 +1,28 @@
-name: wpf-build
+name: wpf-msix
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Partner Center Identity Name (exact)"
+        required: false
+        default: "Quadrest.App"
+      publisher:
+        description: "Partner Center Publisher (CN=...)"
+        required: false
+        default: "CN=Quadrest"
+      publisher_display:
+        description: "Partner Center Publisher display name"
+        required: false
+        default: "Quadrest"
+      version:
+        description: "Package version (x.x.x.0)"
+        required: false
+        default: "0.8.0.0"
 
 jobs:
-  build-wpf:
+  build-wpf-msix:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +37,37 @@ jobs:
         with:
           arch: x64
 
+      - name: Resolve package identity
+        id: id
+        shell: pwsh
+        run: |
+          $identity = "${{ inputs.identity_name }}"
+          $publisher = "${{ inputs.publisher }}"
+          $display = "${{ inputs.publisher_display }}"
+          $version = "${{ inputs.version }}"
+          if (-not $identity) { $identity = "${{ secrets.STORE_IDENTITY_NAME }}" }
+          if (-not $publisher) { $publisher = "${{ secrets.STORE_PUBLISHER }}" }
+          if (-not $display) { $display = "${{ secrets.STORE_PUBLISHER_DISPLAY }}" }
+          if (-not $identity) { $identity = "Quadrest.App" }
+          if (-not $publisher) { $publisher = "CN=Quadrest" }
+          if (-not $display) { $display = "Quadrest" }
+          if (-not $version) { $version = "0.8.0.0" }
+          "identity=$identity" >> $env:GITHUB_OUTPUT
+          "publisher=$publisher" >> $env:GITHUB_OUTPUT
+          "display=$display" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Identity: $identity"
+          Write-Host "Publisher: $publisher"
+          Write-Host "Display: $display"
+          Write-Host "Version: $version"
+
       - name: Build native engine DLL (QuadrestEngine.dll)
         shell: pwsh
         run: |
           cmake -S . -B build/wpf -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE) { throw "cmake configure failed" }
           cmake --build build/wpf --config Release --target QuadrestEngine
+          if ($LASTEXITCODE) { throw "native build failed" }
           $dll = Get-ChildItem -Recurse build/wpf -Filter QuadrestEngine.dll | Select-Object -First 1
           if (-not $dll) { throw "QuadrestEngine.dll not found after build" }
           Copy-Item $dll.FullName desktop_wpf/QuadrestEngine.dll -Force
@@ -32,34 +76,37 @@ jobs:
       - name: Build C# WPF app
         shell: pwsh
         run: |
-          dotnet build desktop_wpf/Quadrest.csproj -c Release -o dist/wpf
+          dotnet restore desktop_wpf/Quadrest.csproj
+          dotnet build desktop_wpf/Quadrest.csproj -c Release -o dist/wpf --no-restore
           if ($LASTEXITCODE) { throw "dotnet build failed" }
+          if (-not (Test-Path dist/wpf/QuadrestWpf.exe)) { throw "QuadrestWpf.exe not found" }
 
-      - name: Package MSIX (test/sideload identity)
+      - name: Package MSIX (Store-ready layout)
         shell: pwsh
         run: |
-          $mk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          $mk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Desc | Select-Object -First 1
           if (-not $mk) { throw "makeappx.exe not found" }
           $stage = "dist/msix-stage"
           New-Item -ItemType Directory -Force $stage, dist | Out-Null
           Copy-Item dist/wpf/* $stage -Recurse -Force
-          # makeappx expects the manifest-named exe; WPF outputs QuadrestWpf.exe but manifest points to QUADREST.exe.
-          # Package the WPF exe as QUADREST.exe for the manifest entry.
-          if (Test-Path "$stage/QuadrestWpf.exe") { Copy-Item "$stage/QuadrestWpf.exe" "$stage/QUADREST.exe" -Force }
+          # Manifest declares Executable=QUADREST.exe
+          Copy-Item "$stage/QuadrestWpf.exe" "$stage/QUADREST.exe" -Force
           Copy-Item store/Assets $stage/Assets -Recurse -Force
           $x = Get-Content store/Package.appxmanifest -Raw
-          $x = $x.Replace('__IDENTITY_NAME__', 'Quadrest.App')
-          $x = $x.Replace('__PUBLISHER__', 'CN=Quadrest')
-          $x = $x.Replace('__PUBLISHER_DISPLAY__', 'Quadrest')
-          $x = $x.Replace('__VERSION__', '0.8.0.0')
+          $x = $x.Replace('__IDENTITY_NAME__', '${{ steps.id.outputs.identity }}')
+          $x = $x.Replace('__PUBLISHER__', '${{ steps.id.outputs.publisher }}')
+          $x = $x.Replace('__PUBLISHER_DISPLAY__', '${{ steps.id.outputs.display }}')
+          $x = $x.Replace('__VERSION__', '${{ steps.id.outputs.version }}')
           Set-Content "$stage/AppxManifest.xml" $x -Encoding UTF8
-          & $mk.FullName pack /o /d $stage /p dist/QUADREST-WPF_0.8.0.0_x64.msix
+          $name = "QUADREST-WPF_${{ steps.id.outputs.version }}_x64.msix"
+          & $mk.FullName pack /o /d $stage /p "dist/$name"
           if ($LASTEXITCODE) { throw "makeappx failed" }
+          Write-Host "Created dist/$name"
 
-      - name: Upload WPF build
+      - name: Upload publish artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QUADREST-WPF-windows
+          name: QUADREST-WPF-StoreReady
           path: |
             dist/wpf/
             dist/*.msix
