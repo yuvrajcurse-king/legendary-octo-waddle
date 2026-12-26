@@ -1,0 +1,7 @@
+<UserControl x:Class="Quadrest.NetworkView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="24">
+    <Button x:Name="TestButton" DockPanel.Dock="Top" HorizontalAlignment="Left" Content="Run test" Padding="14,6" Click="Test_Click"/>
+    <TextBlock x:Name="Result" DockPanel.Dock="Top" Margin="0,10" TextWrapping="Wrap" Text="Run test pings 1.1.1.1 and looks up example.com."/>
+    <ListBox x:Name="Adapters"/>
+  </DockPanel>
+</UserControl>

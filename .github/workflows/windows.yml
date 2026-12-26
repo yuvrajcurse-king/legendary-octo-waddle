@@ -1,0 +1,13 @@
+name: windows-build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./release/build_release.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QUADREST-windows
+          path: dist/

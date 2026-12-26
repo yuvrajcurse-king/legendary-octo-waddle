@@ -1,0 +1,21 @@
+QUADREST - END USER LICENSE AGREEMENT (short form)
+
+Please read before installing. If you do not agree, do not install or use QUADREST.
+
+1. WHAT YOU GET. QUADREST is a PC monitoring and optimization assistant. All features, including Phone Remote, advanced reports and predictive analysis, are free to use on your personal computers.
+
+2. NO PAYMENT. QUADREST does not ask for payment and has no license keys for personal use.
+
+3. YOUR DATA. QUADREST works on your PC and does not send your data anywhere. Phone Remote is OFF by default; when you switch it on it serves a page ONLY to devices on your local network that know the PIN. It uses plain HTTP, so use it on networks you trust.
+
+4. SAFETY. QUADREST only changes Windows settings after you approve, records every change, and can restore the previous state at any time ("Restore Defaults"). You are responsible for what you approve.
+
+5. NO WARRANTY. QUADREST is provided "as is", without any warranty. Performance gains depend on your computer and are not guaranteed.
+
+6. LIMITATION OF LIABILITY. To the maximum extent permitted by law, the author is not liable for indirect or consequential damages, data loss, or loss of profit arising from use of QUADREST.
+
+7. SUPPORT. Contact the author if something does not work on your PC.
+
+8. CHANGES. This agreement may be updated for new versions. Using a new version means you accept its agreement.
+
+(This is a plain-language template. Have it reviewed against the laws that apply to you before you publish.)

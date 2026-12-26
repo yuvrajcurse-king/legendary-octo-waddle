@@ -1,0 +1,7 @@
+<UserControl x:Class="Quadrest.SearchView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="24">
+    <TextBox x:Name="Query" DockPanel.Dock="Top" FontSize="16" Padding="6" TextChanged="Query_Changed"/>
+    <TextBlock DockPanel.Dock="Top" Margin="0,8" Text="Search pages, apps and processes. Double-click a result to open its page."/>
+    <ListBox x:Name="Results" MouseDoubleClick="Results_Open"/>
+  </DockPanel>
+</UserControl>

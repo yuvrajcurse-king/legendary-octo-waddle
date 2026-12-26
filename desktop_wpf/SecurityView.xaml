@@ -1,0 +1,6 @@
+<UserControl x:Class="Quadrest.SecurityView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="24">
+    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10" Text="Read-only. QUADREST does not change any security setting."/>
+    <ListBox x:Name="Rows" FontSize="16"/>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,10 @@
+<UserControl x:Class="Quadrest.ExportView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="24">
+    <StackPanel DockPanel.Dock="Top">
+      <WrapPanel x:Name="Sections"/>
+      <Button Content="Save report..." HorizontalAlignment="Left" Padding="14,6" Margin="0,10" Click="Save_Click"/>
+      <TextBlock x:Name="Status" TextWrapping="Wrap" Text="No user name, IP or MAC address, file path or startup command is included."/>
+    </StackPanel>
+    <Grid/>
+  </DockPanel>
+</UserControl>
