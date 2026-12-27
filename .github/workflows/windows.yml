@@ -1,13 +1,46 @@
 name: windows-build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ./release/build_release.ps1
+
+      - name: Build Win32 EXE
         shell: pwsh
-      - uses: actions/upload-artifact@v4
+        run: ./release/build_release.ps1
+
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
+      - name: Build Setup EXE
+        shell: pwsh
+        run: |
+          $ver = "0.8.0"
+          $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { $makensis = "makensis" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & $makensis -DVERSION=$ver -DEXE="dist/QUADREST.exe" -DOUTFILE="dist/QUADREST-Setup-$ver.exe" installer/quadrest.nsi
+          if ($LASTEXITCODE) { throw "NSIS installer build failed" }
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/*.exe | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            "$h  $($_.Name)"
+          } | Tee-Object -FilePath dist/SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: QUADREST-windows
-          path: dist/
+          path: |
+            dist/QUADREST.exe
+            dist/QUADREST-Setup-*.exe
+            dist/SHA256SUMS.txt
