@@ -37,9 +37,15 @@ if(WIN32)
     target_link_libraries(quadrest PRIVATE quadrest_engine user32 gdi32 comdlg32 shell32 dwmapi)
 
     # C ABI DLL consumed by the WPF (C#) frontend via P/Invoke.
-    add_library(QuadrestEngine SHARED desktop_wpf/engine_api.cpp)
-    target_include_directories(QuadrestEngine PRIVATE engine)
-    target_link_libraries(QuadrestEngine PRIVATE quadrest_engine user32)
+    option(QUADREST_BUILD_WPF_DLL "Build QuadrestEngine.dll for WPF frontend" OFF)
+    if(QUADREST_BUILD_WPF_DLL)
+        add_library(QuadrestEngine SHARED desktop_wpf/engine_api.cpp)
+        target_include_directories(QuadrestEngine PRIVATE engine)
+        target_link_libraries(QuadrestEngine PRIVATE quadrest_engine user32)
+        if(MSVC)
+            target_compile_options(QuadrestEngine PRIVATE /W4 /permissive- /utf-8)
+        endif()
+    endif()
 
     option(QUADREST_ADS "AdsJumbo banner via WebView2 (MSVC only)" OFF)
     if(QUADREST_ADS AND MSVC)
